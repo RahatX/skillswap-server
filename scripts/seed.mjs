@@ -89,7 +89,10 @@ const accounts = [
 async function ensureAuthAccount(account) {
   const response = await fetch(`${appUrl}/api/auth/sign-up/email`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      origin: appUrl,
+    },
     body: JSON.stringify({
       name: account.name,
       email: account.email,
@@ -114,7 +117,12 @@ try {
   const db = client.db(databaseName);
 
   for (const account of accounts) {
-    await ensureAuthAccount(account);
+    const existingUser = await db
+      .collection("users")
+      .findOne({ email: account.email });
+    if (!existingUser) {
+      await ensureAuthAccount(account);
+    }
     await db.collection("users").updateOne(
       { email: account.email },
       {
