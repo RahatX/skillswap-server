@@ -3,15 +3,15 @@
 ## Vercel
 
 1. Import this repository into the Vercel project that owns
-   `taskhive-eight-phi.vercel.app`.
+   `skillswap-rahatx.vercel.app`.
 2. Use the default Next.js framework preset.
 3. Add all variables from `.env.example` in Vercel Project Settings.
 4. Set both `NEXT_PUBLIC_APP_URL` and `BETTER_AUTH_URL` to
-   `https://taskhive-eight-phi.vercel.app`.
+   `https://skillswap-rahatx.vercel.app`.
 5. Use different random values for `BETTER_AUTH_SECRET` and `JWT_SECRET`.
 6. Deploy the production branch.
 7. While the production app is running, run `npm run seed` once with
-   `SEED_APP_URL=https://taskhive-eight-phi.vercel.app`.
+   `SEED_APP_URL=https://skillswap-rahatx.vercel.app`.
 
 The application uses same-origin Next.js route handlers, so there is no
 cross-origin API server to configure.
@@ -29,14 +29,14 @@ cross-origin API server to configure.
 
 - Add the production site under Authorized JavaScript origins.
 - Add
-  `https://taskhive-eight-phi.vercel.app/api/auth/callback/google`
+  `https://skillswap-rahatx.vercel.app/api/auth/callback/google`
   under Authorized redirect URIs.
 - Confirm the OAuth consent screen is published for the intended testers.
 
 ### Stripe
 
 - Add the production webhook endpoint:
-  `https://taskhive-eight-phi.vercel.app/api/payments/webhook`.
+  `https://skillswap-rahatx.vercel.app/api/payments/webhook`.
 - Subscribe to `checkout.session.completed` and
   `checkout.session.async_payment_succeeded`.
 - Save the endpoint’s signing secret as `STRIPE_WEBHOOK_SECRET`.

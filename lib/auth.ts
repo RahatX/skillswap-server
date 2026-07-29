@@ -12,7 +12,7 @@ const appUrl =
 const trustedOrigins = [
   appUrl,
   "http://localhost:3000",
-  "https://taskhive-eight-phi.vercel.app",
+  "https://skillswap-rahatx.vercel.app",
 ].filter(Boolean);
 
 export const auth = betterAuth({

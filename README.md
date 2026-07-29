@@ -5,7 +5,7 @@ one-time work. Clients publish clear briefs, freelancers submit proposals,
 clients hire through Stripe Checkout, and administrators moderate the whole
 platform.
 
-**Live website:** [https://taskhive-eight-phi.vercel.app/](https://taskhive-eight-phi.vercel.app/)
+**Live website:** [https://skillswap-rahatx.vercel.app/](https://skillswap-rahatx.vercel.app/)
 
 ## Purpose
 
@@ -130,11 +130,11 @@ Add these Google OAuth redirect URIs:
 
 - Local: `http://localhost:3000/api/auth/callback/google`
 - Production:
-  `https://taskhive-eight-phi.vercel.app/api/auth/callback/google`
+  `https://skillswap-rahatx.vercel.app/api/auth/callback/google`
 
 Create a Stripe webhook for:
 
-`https://taskhive-eight-phi.vercel.app/api/payments/webhook`
+`https://skillswap-rahatx.vercel.app/api/payments/webhook`
 
 Subscribe to:
 
