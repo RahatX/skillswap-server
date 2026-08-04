@@ -38,11 +38,27 @@ export async function GET(request: Request, context: RouteContext) {
         },
       },
       {
+        $lookup: {
+          from: "reviews",
+          localField: "client_email",
+          foreignField: "reviewee_email",
+          as: "clientReviews",
+        },
+      },
+      {
         $addFields: {
           clientName: {
             $ifNull: [{ $arrayElemAt: ["$client.name", 0] }, "SkillSwap client"],
           },
           proposalCount: { $size: "$proposals" },
+          clientReviewCount: { $size: "$clientReviews" },
+          clientAverageRating: {
+            $cond: [
+              { $gt: [{ $size: "$clientReviews" }, 0] },
+              { $avg: "$clientReviews.rating" },
+              0,
+            ],
+          },
           hasApplied:
             authContext?.user.role === "freelancer"
               ? {
@@ -133,8 +149,11 @@ export async function DELETE(request: Request, context: RouteContext) {
       throw new HttpError(409, "This task already has an accepted proposal.");
     }
 
-    await db.collection("tasks").deleteOne({ _id: taskId });
-    await db.collection("proposals").deleteMany({ task_id: taskId });
+    await Promise.all([
+      db.collection("tasks").deleteOne({ _id: taskId }),
+      db.collection("proposals").deleteMany({ task_id: taskId }),
+      db.collection("bookmarks").deleteMany({ task_id: taskId }),
+    ]);
     return ok({ deleted: true }, { message: "Task deleted." });
   } catch (error) {
     return handleRouteError(error);

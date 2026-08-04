@@ -72,11 +72,27 @@ export async function GET(request: Request) {
         },
       },
       {
+        $lookup: {
+          from: "reviews",
+          localField: "client_email",
+          foreignField: "reviewee_email",
+          as: "clientReviews",
+        },
+      },
+      {
         $addFields: {
           clientName: {
             $ifNull: [{ $arrayElemAt: ["$client.name", 0] }, "SkillSwap client"],
           },
           proposalCount: { $size: "$proposals" },
+          clientReviewCount: { $size: "$clientReviews" },
+          clientAverageRating: {
+            $cond: [
+              { $gt: [{ $size: "$clientReviews" }, 0] },
+              { $avg: "$clientReviews.rating" },
+              0,
+            ],
+          },
           ...(context?.user.role === "freelancer"
             ? {
                 hasApplied: {
@@ -86,7 +102,7 @@ export async function GET(request: Request) {
             : {}),
         },
       },
-      { $project: { client: 0, proposals: 0 } },
+      { $project: { client: 0, proposals: 0, clientReviews: 0 } },
     ];
     const documents = await db.collection("tasks").aggregate(pipeline).toArray();
 

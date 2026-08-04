@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth-server";
 import { serializeTask } from "@/lib/serialize";
 import { deliverableSchema } from "@/lib/validation";
+import { createNotification } from "@/lib/notifications";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -38,6 +39,14 @@ export async function PATCH(request: Request, context: RouteContext) {
         },
       },
     );
+    await createNotification(db, {
+      userEmail: String(task.client_email),
+      type: "delivery",
+      title: "Project delivered",
+      message: `${user.name} submitted the deliverable for “${task.title}”.`,
+      href: "/dashboard/client/tasks",
+      eventKey: `task:${taskId.toHexString()}:delivered`,
+    });
     const updated = await db.collection("tasks").findOne({ _id: taskId });
     return ok(serializeTask(updated!), {
       message: "Deliverable submitted and project marked complete.",

@@ -67,6 +67,10 @@ export const reviewSchema = z.object({
   comment: z.string().trim().min(10).max(1_000),
 });
 
+export const bookmarkSchema = z.object({
+  taskId: z.string().trim().min(1),
+});
+
 export const adminUserSchema = z.object({
   action: z.enum(["block", "unblock", "verify", "unverify"]),
 });

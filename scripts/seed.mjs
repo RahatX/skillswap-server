@@ -189,6 +189,16 @@ try {
     db
       .collection("reviews")
       .createIndex({ task_id: 1, reviewer_email: 1 }, { unique: true }),
+    db
+      .collection("bookmarks")
+      .createIndex({ user_email: 1, task_id: 1 }, { unique: true }),
+    db.collection("bookmarks").createIndex({ user_email: 1, created_at: -1 }),
+    db
+      .collection("notifications")
+      .createIndex({ event_key: 1 }, { unique: true, sparse: true }),
+    db
+      .collection("notifications")
+      .createIndex({ user_email: 1, created_at: -1 }),
   ]);
 
   console.log("SkillSwap seed complete.");

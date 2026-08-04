@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth-server";
 import { serializeProposal } from "@/lib/serialize";
 import { proposalSchema } from "@/lib/validation";
+import { createNotification } from "@/lib/notifications";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -38,6 +39,14 @@ export async function POST(request: Request, context: RouteContext) {
     const proposal = await db
       .collection("proposals")
       .findOne({ _id: result.insertedId });
+    await createNotification(db, {
+      userEmail: String(task.client_email),
+      type: "proposal",
+      title: "New proposal received",
+      message: `${user.name} sent a proposal for “${task.title}”.`,
+      href: "/dashboard/client/proposals",
+      eventKey: `proposal:${result.insertedId.toHexString()}:submitted`,
+    });
     return ok(serializeProposal(proposal!), {
       status: 201,
       message: "Proposal sent. Good luck!",

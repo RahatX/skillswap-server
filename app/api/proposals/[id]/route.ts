@@ -7,6 +7,7 @@ import {
   toObjectId,
 } from "@/lib/auth-server";
 import { serializeProposal } from "@/lib/serialize";
+import { createNotification } from "@/lib/notifications";
 
 const actionSchema = z.object({ action: z.literal("reject") });
 type RouteContext = { params: Promise<{ id: string }> };
@@ -35,6 +36,14 @@ export async function PATCH(request: Request, context: RouteContext) {
     await db
       .collection("proposals")
       .updateOne({ _id: proposalId }, { $set: { status: "rejected" } });
+    await createNotification(db, {
+      userEmail: String(proposal.freelancer_email),
+      type: "proposal",
+      title: "Proposal update",
+      message: `Your proposal for “${task.title}” was not selected this time.`,
+      href: "/dashboard/freelancer/proposals",
+      eventKey: `proposal:${proposalId.toHexString()}:rejected`,
+    });
     const updated = await db
       .collection("proposals")
       .findOne({ _id: proposalId });

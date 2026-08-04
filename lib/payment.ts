@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { getDb } from "@/lib/db";
 import { HttpError } from "@/lib/auth-server";
 import { serializePayment } from "@/lib/serialize";
+import { createNotifications } from "@/lib/notifications";
 
 export async function fulfillCheckoutSession(session: Stripe.Checkout.Session) {
   if (session.payment_status !== "paid") {
@@ -39,9 +40,10 @@ export async function fulfillCheckoutSession(session: Stripe.Checkout.Session) {
     };
   }
 
-  const [task, proposal] = await Promise.all([
+  const [task, proposal, taskProposals] = await Promise.all([
     db.collection("tasks").findOne({ _id: taskId }),
     db.collection("proposals").findOne({ _id: proposalId, task_id: taskId }),
+    db.collection("proposals").find({ task_id: taskId }).toArray(),
   ]);
   if (!task || !proposal) {
     throw new HttpError(404, "The paid task or proposal no longer exists.");
@@ -77,6 +79,30 @@ export async function fulfillCheckoutSession(session: Stripe.Checkout.Session) {
         },
       },
     ),
+  ]);
+  await createNotifications(db, [
+    {
+      userEmail: String(proposal.freelancer_email),
+      type: "payment",
+      title: "Your proposal was accepted",
+      message: `Payment is confirmed for “${task.title}”. You can begin the project.`,
+      href: "/dashboard/freelancer/projects",
+      eventKey: `proposal:${proposalId.toHexString()}:accepted`,
+    },
+    ...taskProposals
+      .filter(
+        (item) =>
+          String(item._id) !== proposalId.toHexString() &&
+          item.status === "pending",
+      )
+      .map((item) => ({
+        userEmail: String(item.freelancer_email),
+        type: "proposal" as const,
+        title: "Proposal update",
+        message: `Another proposal was selected for “${task.title}”.`,
+        href: "/dashboard/freelancer/proposals",
+        eventKey: `proposal:${String(item._id)}:rejected`,
+      })),
   ]);
 
   const [payment, freelancer] = await Promise.all([

@@ -24,11 +24,31 @@ export async function GET(request: Request) {
         },
       },
       {
-        $addFields: {
-          clientName: { $arrayElemAt: ["$client.name", 0] },
+        $lookup: {
+          from: "reviews",
+          let: { taskId: "$_id" },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    { $eq: ["$task_id", "$$taskId"] },
+                    { $eq: ["$reviewer_email", user.email] },
+                  ],
+                },
+              },
+            },
+          ],
+          as: "myReviews",
         },
       },
-      { $project: { client: 0 } },
+      {
+        $addFields: {
+          clientName: { $arrayElemAt: ["$client.name", 0] },
+          hasReviewed: { $gt: [{ $size: "$myReviews" }, 0] },
+        },
+      },
+      { $project: { client: 0, myReviews: 0 } },
       { $sort: { updatedAt: -1 } },
     ];
     const projects = await db.collection("tasks").aggregate(pipeline).toArray();

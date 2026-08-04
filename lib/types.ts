@@ -35,6 +35,10 @@ export type Task = {
   createdAt: string;
   proposalCount?: number;
   hasApplied?: boolean;
+  hasReviewed?: boolean;
+  clientAverageRating?: number;
+  clientReviewCount?: number;
+  clientReviews?: Review[];
 };
 
 export type Proposal = {
@@ -70,6 +74,17 @@ export type Review = {
   revieweeEmail: string;
   rating: number;
   comment: string;
+  createdAt: string;
+};
+
+export type Notification = {
+  id: string;
+  userEmail: string;
+  type: "proposal" | "payment" | "delivery" | "review";
+  title: string;
+  message: string;
+  href: string;
+  readAt?: string | null;
   createdAt: string;
 };
 

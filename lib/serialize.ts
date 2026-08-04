@@ -1,5 +1,12 @@
 import { ObjectId, type Document } from "mongodb";
-import type { AppUser, Payment, Proposal, Review, Task } from "@/lib/types";
+import type {
+  AppUser,
+  Notification,
+  Payment,
+  Proposal,
+  Review,
+  Task,
+} from "@/lib/types";
 
 function idOf(value: unknown) {
   if (value instanceof ObjectId) return value.toHexString();
@@ -61,6 +68,19 @@ export function serializeTask(document: Document): Task {
         : Number(document.proposalCount),
     hasApplied:
       document.hasApplied === undefined ? undefined : Boolean(document.hasApplied),
+    hasReviewed:
+      document.hasReviewed === undefined ? undefined : Boolean(document.hasReviewed),
+    clientAverageRating:
+      document.clientAverageRating === undefined
+        ? undefined
+        : Number(document.clientAverageRating),
+    clientReviewCount:
+      document.clientReviewCount === undefined
+        ? undefined
+        : Number(document.clientReviewCount),
+    clientReviews: Array.isArray(document.clientReviews)
+      ? document.clientReviews.map(serializeReview)
+      : undefined,
   };
 }
 
@@ -106,6 +126,19 @@ export function serializeReview(document: Document): Review {
     revieweeEmail: String(document.reviewee_email),
     rating: Number(document.rating),
     comment: String(document.comment),
+    createdAt: iso(document.created_at),
+  };
+}
+
+export function serializeNotification(document: Document): Notification {
+  return {
+    id: idOf(document._id),
+    userEmail: String(document.user_email),
+    type: document.type,
+    title: String(document.title),
+    message: String(document.message),
+    href: String(document.href ?? "/dashboard"),
+    readAt: document.read_at ? iso(document.read_at) : null,
     createdAt: iso(document.created_at),
   };
 }
