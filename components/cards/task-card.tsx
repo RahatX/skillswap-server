@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, UserRound } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Star, UserRound } from "lucide-react";
 import { formatCurrency, formatDate, formatRelativeDate } from "@/lib/format";
 import type { Task } from "@/lib/types";
 
@@ -37,6 +37,12 @@ export function TaskCard({ task }: { task: Task }) {
         <UserRound size={15} />
         {task.clientName ?? "SkillSwap client"}
       </p>
+      {(task.clientReviewCount ?? 0) > 0 ? (
+        <p className="freelancer-meta">
+          <Star size={15} /> {task.clientAverageRating?.toFixed(1)} client rating ·{" "}
+          {task.clientReviewCount} review{task.clientReviewCount === 1 ? "" : "s"}
+        </p>
+      ) : null}
       <p className="freelancer-meta">
         <CalendarDays size={15} />
         {formatDate(task.deadline)} · {formatRelativeDate(task.deadline)}

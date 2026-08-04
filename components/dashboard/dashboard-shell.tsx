@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   BadgeDollarSign,
+  Bookmark,
   BriefcaseBusiness,
   ChartNoAxesCombined,
   ClipboardList,
@@ -32,6 +33,7 @@ const navigation = {
   freelancer: [
     { href: "/dashboard/freelancer", label: "Overview", icon: ChartNoAxesCombined },
     { href: "/tasks", label: "Browse tasks", icon: BriefcaseBusiness },
+    { href: "/dashboard/freelancer/bookmarks", label: "Saved tasks", icon: Bookmark },
     { href: "/dashboard/freelancer/proposals", label: "My proposals", icon: MessageSquareText },
     { href: "/dashboard/freelancer/projects", label: "Active projects", icon: FolderCheck },
     { href: "/dashboard/freelancer/earnings", label: "Earnings", icon: BadgeDollarSign },

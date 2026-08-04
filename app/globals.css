@@ -426,6 +426,186 @@ textarea:focus-visible {
   position: relative;
 }
 
+.notification-center {
+  position: relative;
+}
+
+.notification-center > summary {
+  position: relative;
+  list-style: none;
+}
+
+.notification-center > summary::-webkit-details-marker {
+  display: none;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  place-items: center;
+  border: 2px solid var(--paper);
+  border-radius: 999px;
+  background: var(--brand);
+  color: white;
+  font-size: 0.62rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.notification-popover {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  width: min(380px, calc(100vw - 28px));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.notification-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.notification-heading strong,
+.notification-heading small {
+  display: block;
+}
+
+.notification-heading small {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+}
+
+.notification-heading button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--brand-dark);
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.notification-list {
+  max-height: 410px;
+  overflow-y: auto;
+}
+
+.notification-list > p {
+  margin: 0;
+  padding: 28px 20px;
+  text-align: center;
+}
+
+.notification-list > a {
+  display: grid;
+  grid-template-columns: 9px 1fr;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  transition: background 160ms ease;
+}
+
+.notification-list > a:last-child {
+  border-bottom: 0;
+}
+
+.notification-list > a:hover,
+.notification-list > a.unread {
+  background: color-mix(in srgb, var(--brand) 7%, var(--surface));
+}
+
+.notification-dot {
+  width: 7px;
+  height: 7px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.notification-list > a.unread .notification-dot {
+  background: var(--brand);
+}
+
+.notification-list strong,
+.notification-list small,
+.notification-list time {
+  display: block;
+}
+
+.notification-list strong {
+  margin-bottom: 3px;
+  font-size: 0.84rem;
+}
+
+.notification-list small {
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.notification-list time {
+  margin-top: 5px;
+  color: var(--ink-soft);
+  font-size: 0.66rem;
+}
+
+.notification-toast {
+  position: fixed;
+  z-index: 120;
+  top: 92px;
+  right: 24px;
+  display: grid;
+  width: min(390px, calc(100vw - 28px));
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 11px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--brand) 42%, var(--line));
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  animation: fadeInDown 250ms ease both;
+}
+
+.notification-toast > svg {
+  color: var(--brand);
+}
+
+.notification-toast strong,
+.notification-toast small {
+  display: block;
+}
+
+.notification-toast small {
+  margin-top: 3px;
+  color: var(--ink-soft);
+}
+
+.notification-toast button {
+  display: grid;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
 .user-menu summary {
   display: flex;
   align-items: center;
@@ -2848,6 +3028,19 @@ textarea:focus-visible {
 
   .nav-actions .desktop-auth {
     display: none;
+  }
+
+  .notification-popover {
+    position: fixed;
+    top: 74px;
+    right: 14px;
+    left: 14px;
+    width: auto;
+  }
+
+  .notification-toast {
+    top: 80px;
+    right: 14px;
   }
 
   .task-grid,

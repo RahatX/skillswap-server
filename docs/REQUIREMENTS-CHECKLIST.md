@@ -71,3 +71,6 @@
 - [x] Persistent light/dark theme
 - [x] Freelancer verification badge
 - [x] Client-to-freelancer rating and review system
+- [x] Freelancer-to-client rating and review system
+- [x] Private task bookmarks and saved-jobs dashboard
+- [x] Near-real-time activity notifications with unread state

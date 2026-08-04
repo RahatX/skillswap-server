@@ -29,6 +29,9 @@ role-specific workspaces for clients, freelancers, and administrators.
 - Secure, idempotent Stripe session confirmation and webhook fulfillment
 - Freelancer project tracking and URL-based deliverable submission
 - Earnings, payment history, public profiles, ratings, and reviews
+- Two-way completed-project reviews for freelancers and clients
+- Private freelancer task bookmarks with a saved-jobs dashboard
+- Near-real-time proposal, payment, delivery, and review notifications
 - Admin user blocking, freelancer verification, task moderation, and
   transaction history
 - Responsive dashboards with mobile navigation
@@ -159,6 +162,8 @@ The core marketplace data is stored in:
 - `proposals`
 - `payments`
 - `reviews`
+
+Bonus workflows use `bookmarks` and `notifications` as supporting collections.
 
 Better Auth also maintains `sessions`, `accounts`, and `verifications`.
 Indexes enforce unique users, one proposal per freelancer/task, idempotent

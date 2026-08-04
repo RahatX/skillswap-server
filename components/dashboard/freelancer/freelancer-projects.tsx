@@ -6,12 +6,14 @@ import {
   FolderCheck,
   Link2,
   Send,
+  Star,
   X,
 } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { ApiResponse, Task } from "@/lib/types";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { Modal } from "@/components/ui/modal";
 
 export function FreelancerProjects() {
   const [projects, setProjects] = useState<Task[]>([]);
@@ -19,6 +21,10 @@ export function FreelancerProjects() {
   const [deliverableUrl, setDeliverableUrl] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [reviewing, setReviewing] = useState<Task | null>(null);
+  const [review, setReview] = useState({ rating: "5", comment: "" });
+  const [reviewMessage, setReviewMessage] = useState("");
+  const [submittingReview, setSubmittingReview] = useState(false);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -67,6 +73,40 @@ export function FreelancerProjects() {
     }
   }
 
+  async function submitReview(event: FormEvent) {
+    event.preventDefault();
+    if (!reviewing) return;
+    setSubmittingReview(true);
+    setReviewMessage("");
+    try {
+      const response = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          taskId: reviewing.id,
+          rating: Number(review.rating),
+          comment: review.comment,
+        }),
+      });
+      const body = (await response.json()) as ApiResponse<unknown>;
+      if (!response.ok || !body.success) {
+        throw new Error(body.success ? "Could not publish review." : body.error);
+      }
+      setProjects((current) =>
+        current.map((project) =>
+          project.id === reviewing.id ? { ...project, hasReviewed: true } : project,
+        ),
+      );
+      setReviewMessage(body.message ?? "Review published.");
+      setReview({ rating: "5", comment: "" });
+      window.setTimeout(() => setReviewing(null), 900);
+    } catch (reason) {
+      setReviewMessage((reason as Error).message);
+    } finally {
+      setSubmittingReview(false);
+    }
+  }
+
   return (
     <section>
       <div className="dashboard-section-header">
@@ -108,25 +148,39 @@ export function FreelancerProjects() {
                   </strong>
                 </div>
               </div>
-              {project.status === "in_progress" ? (
-                <button
-                  className="btn btn-brand"
-                  onClick={() => setSelected(project)}
-                  style={{ marginTop: 20 }}
-                >
-                  <Send size={16} /> Submit deliverable
-                </button>
-              ) : project.deliverableUrl ? (
-                <a
-                  className="text-link"
-                  href={project.deliverableUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{ marginTop: 20 }}
-                >
-                  <ExternalLink size={15} /> Open delivered work
-                </a>
-              ) : null}
+              <div className="table-actions" style={{ marginTop: 20 }}>
+                {project.status === "in_progress" ? (
+                  <button
+                    className="btn btn-brand"
+                    onClick={() => setSelected(project)}
+                  >
+                    <Send size={16} /> Submit deliverable
+                  </button>
+                ) : null}
+                {project.status === "completed" && project.deliverableUrl ? (
+                  <a
+                    className="btn btn-light"
+                    href={project.deliverableUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <ExternalLink size={15} /> Open delivered work
+                  </a>
+                ) : null}
+                {project.status === "completed" && !project.hasReviewed ? (
+                  <button
+                    className="btn btn-light"
+                    onClick={() => {
+                      setReviewMessage("");
+                      setReviewing(project);
+                    }}
+                  >
+                    <Star size={16} /> Review client
+                  </button>
+                ) : project.status === "completed" ? (
+                  <span className="pill pill-green"><Star size={13} /> Client reviewed</span>
+                ) : null}
+              </div>
             </article>
           ))}
         </div>
@@ -181,6 +235,57 @@ export function FreelancerProjects() {
             </button>
           </form>
         </div>
+      ) : null}
+
+      {reviewing ? (
+        <Modal
+          title="Review your client"
+          subtitle={reviewing.title}
+          onClose={() => setReviewing(null)}
+        >
+          <form className="form-grid" onSubmit={submitReview}>
+            {reviewMessage ? (
+              <div
+                className={`alert ${/published/i.test(reviewMessage) ? "alert-success" : "alert-error"} field-full`}
+              >
+                {reviewMessage}
+              </div>
+            ) : null}
+            <div className="field field-full">
+              <label htmlFor="client-review-rating">Rating</label>
+              <select
+                id="client-review-rating"
+                value={review.rating}
+                onChange={(event) =>
+                  setReview({ ...review, rating: event.target.value })
+                }
+              >
+                <option value="5">5 — Excellent</option>
+                <option value="4">4 — Very good</option>
+                <option value="3">3 — Good</option>
+                <option value="2">2 — Needs improvement</option>
+                <option value="1">1 — Poor</option>
+              </select>
+            </div>
+            <div className="field field-full">
+              <label htmlFor="client-review-comment">Short review</label>
+              <textarea
+                id="client-review-comment"
+                minLength={10}
+                maxLength={1000}
+                required
+                value={review.comment}
+                onChange={(event) =>
+                  setReview({ ...review, comment: event.target.value })
+                }
+                placeholder="How clearly did the client communicate and collaborate?"
+              />
+            </div>
+            <button className="btn btn-primary" disabled={submittingReview}>
+              <Star size={16} /> {submittingReview ? "Publishing…" : "Publish review"}
+            </button>
+          </form>
+        </Modal>
       ) : null}
     </section>
   );

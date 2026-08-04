@@ -17,6 +17,7 @@ import { authClient, useSession } from "@/lib/auth-client";
 import type { UserRole } from "@/lib/types";
 import { Logo } from "@/components/layout/logo";
 import { Avatar } from "@/components/ui/avatar";
+import { NotificationCenter } from "@/components/layout/notification-center";
 
 const links = [
   { href: "/", label: "Home" },
@@ -110,6 +111,7 @@ export function Header() {
           )}
         </nav>
         <div className="nav-actions">
+          <NotificationCenter enabled={!isPending && Boolean(session)} />
           <button
             className="icon-btn"
             type="button"

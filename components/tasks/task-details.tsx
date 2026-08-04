@@ -4,12 +4,15 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import {
   ArrowLeft,
+  Bookmark,
+  BookmarkCheck,
   BriefcaseBusiness,
   CalendarDays,
   CheckCircle2,
   Clock3,
   DollarSign,
   Send,
+  Star,
   UserRound,
 } from "lucide-react";
 import type { ApiResponse, Task, UserRole } from "@/lib/types";
@@ -23,6 +26,8 @@ export function TaskDetails({ taskId }: { taskId: string }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [bookmarked, setBookmarked] = useState(false);
+  const [bookmarking, setBookmarking] = useState(false);
   const [form, setForm] = useState({
     proposedBudget: "",
     estimatedDays: "",
@@ -42,6 +47,42 @@ export function TaskDetails({ taskId }: { taskId: string }) {
       })
       .catch((reason: Error) => setError(reason.message));
   }, [taskId]);
+
+  useEffect(() => {
+    if (role !== "freelancer") return;
+    fetch(`/api/bookmarks?taskId=${taskId}`, { cache: "no-store" })
+      .then(async (response) => {
+        const body = (await response.json()) as ApiResponse<{ bookmarked: boolean }>;
+        if (response.ok && body.success) setBookmarked(body.data.bookmarked);
+      })
+      .catch(() => undefined);
+  }, [role, taskId]);
+
+  async function toggleBookmark() {
+    setBookmarking(true);
+    setError("");
+    try {
+      const response = await fetch(
+        bookmarked ? `/api/bookmarks/${taskId}` : "/api/bookmarks",
+        bookmarked
+          ? { method: "DELETE" }
+          : {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ taskId }),
+            },
+      );
+      const body = (await response.json()) as ApiResponse<{ bookmarked: boolean }>;
+      if (!response.ok || !body.success) {
+        throw new Error(body.success ? "Could not update saved task." : body.error);
+      }
+      setBookmarked(body.data.bookmarked);
+    } catch (reason) {
+      setError((reason as Error).message);
+    } finally {
+      setBookmarking(false);
+    }
+  }
 
   async function submitProposal(event: FormEvent) {
     event.preventDefault();
@@ -110,13 +151,33 @@ export function TaskDetails({ taskId }: { taskId: string }) {
           <article className="card form-card">
             <div className="card-row">
               <span className="pill pill-blue">{task.category}</span>
-              <StatusBadge status={task.status} />
+              <div className="table-actions">
+                {role === "freelancer" && task.status === "open" ? (
+                  <button
+                    className="btn btn-light btn-sm"
+                    type="button"
+                    onClick={() => void toggleBookmark()}
+                    disabled={bookmarking}
+                  >
+                    {bookmarked ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
+                    {bookmarked ? "Saved" : "Save task"}
+                  </button>
+                ) : null}
+                <StatusBadge status={task.status} />
+              </div>
             </div>
             <h1 style={{ fontSize: "clamp(2.6rem, 6vw, 5rem)", margin: "30px 0 20px" }}>
               {task.title}
             </h1>
             <div className="freelancer-meta" style={{ marginBottom: 30 }}>
               <UserRound size={16} /> {task.clientName}
+              {typeof task.clientAverageRating === "number" &&
+              (task.clientReviewCount ?? 0) > 0 ? (
+                <>
+                  <span>·</span>
+                  <Star size={15} /> {task.clientAverageRating.toFixed(1)} client rating
+                </>
+              ) : null}
               <span>·</span>
               <CalendarDays size={16} /> Posted {formatDate(task.createdAt)}
             </div>
@@ -124,6 +185,28 @@ export function TaskDetails({ taskId }: { taskId: string }) {
             <p style={{ whiteSpace: "pre-wrap", color: "var(--ink-soft)" }}>
               {task.description}
             </p>
+            {task.clientReviews?.length ? (
+              <div
+                style={{
+                  marginTop: 32,
+                  paddingTop: 26,
+                  borderTop: "1px solid var(--line)",
+                }}
+              >
+                <h2 style={{ fontSize: "1.55rem" }}>Freelancer feedback about this client</h2>
+                <div className="review-list">
+                  {task.clientReviews.slice(0, 3).map((review) => (
+                    <blockquote key={review.id}>
+                      <p>{review.comment}</p>
+                      <footer>
+                        <span className="rating"><Star size={14} /> {review.rating}.0</span>
+                        <small>{formatDate(review.createdAt)}</small>
+                      </footer>
+                    </blockquote>
+                  ))}
+                </div>
+              </div>
+            ) : null}
             <div
               className="form-grid"
               style={{
