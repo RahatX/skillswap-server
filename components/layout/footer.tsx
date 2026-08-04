@@ -39,7 +39,7 @@ export function Footer() {
           <div className="footer-column">
             <h3>Marketplace</h3>
             <Link href="/tasks">Browse tasks</Link>
-            <Link href="/freelancers">Find talent</Link>
+            <Link href="/freelancers">Browse Freelancers</Link>
             <Link href="/register">Create account</Link>
           </div>
           <div className="footer-column">

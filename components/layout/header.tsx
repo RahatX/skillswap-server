@@ -21,7 +21,7 @@ import { Avatar } from "@/components/ui/avatar";
 const links = [
   { href: "/", label: "Home" },
   { href: "/tasks", label: "Browse tasks" },
-  { href: "/freelancers", label: "Find talent" },
+  { href: "/freelancers", label: "Browse Freelancers" },
 ];
 
 export function Header() {
@@ -88,6 +88,16 @@ export function Header() {
               >
                 Profile
               </Link>
+              <button
+                className="nav-link mobile-logout-link"
+                type="button"
+                onClick={async () => {
+                  setMenuOpen(false);
+                  await handleLogout();
+                }}
+              >
+                <LogOut size={17} /> Logout
+              </button>
             </>
           ) : (
             <Link
